@@ -1,0 +1,25 @@
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: token-physics-spot-gpu-scaler
+spec:
+  scaleTargetRef:
+    name: tp-inference-spot-deployment
+  pollingInterval: 5
+  cooldownPeriod: 60
+  minReplicaCount: 0
+  maxReplicaCount: 16
+  triggers:
+    - type: prometheus
+      metadata:
+        serverAddress: http://prometheus-operated.monitoring.svc:9090
+        metricName: inference_pending_tokens_total
+        # 每 4096 个待处理 Token 触发新增 1 个 GPU 实例
+        threshold: "4096"
+        query: sum(inference_pending_tokens_total{model="qwen2.5-7b"})
+    - type: prometheus
+      metadata:
+        serverAddress: http://prometheus-operated.monitoring.svc:9090
+        metricName: inference_kv_cache_utilization_pct
+        threshold: "80"
+        query: avg(inference_kv_cache_utilization_pct{model="qwen2.5-7b"})

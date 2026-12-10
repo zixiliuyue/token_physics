@@ -1,0 +1,25 @@
+# Prefill 资源池部署模板（高算力计算卡：H100 SXM）
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tp-prefill-pool
+spec:
+  replicas: 2
+  template:
+    metadata:
+      labels:
+        app: token-physics-inference
+        role: prefill
+    spec:
+      nodeSelector:
+        nvidia.com/gpu.product: NVIDIA-H100-SXM5-80GB
+      containers:
+        - name: prefill-worker
+          image: vllm/vllm-openai:latest
+          args:
+            - "--kv-transfer-config"
+            - '{"kv_connector":"NixlConnector","kv_role":"kv_producer"}'
+          resources:
+            limits:
+              nvidia.com/gpu: 1
+              rdma/rdma_shared_device_a: 1

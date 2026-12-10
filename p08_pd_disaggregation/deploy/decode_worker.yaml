@@ -1,0 +1,25 @@
+# Decode 资源池部署模板（高性价比带宽/容量卡：L40S / RTX 5060 Ti 本地池）
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tp-decode-pool
+spec:
+  replicas: 4
+  template:
+    metadata:
+      labels:
+        app: token-physics-inference
+        role: decode
+    spec:
+      nodeSelector:
+        nvidia.com/gpu.product: NVIDIA-L40S
+      containers:
+        - name: decode-worker
+          image: vllm/vllm-openai:latest
+          args:
+            - "--kv-transfer-config"
+            - '{"kv_connector":"NixlConnector","kv_role":"kv_consumer"}'
+          resources:
+            limits:
+              nvidia.com/gpu: 1
+              rdma/rdma_shared_device_a: 1

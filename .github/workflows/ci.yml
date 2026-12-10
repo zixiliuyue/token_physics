@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  python-compile-and-tests:
+    name: Python 语法与全仓 12 阶段单元测试
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 全仓字节码编译检查
+        run: python3 -m compileall -q .
+      - name: 运行全部单元测试与闭环校验
+        run: python3 run_all_tests.py
+      - name: 生成离线门户看板验证
+        run: python3 scripts/generate_portal.py --out docs/index.html

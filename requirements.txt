@@ -1,0 +1,21 @@
+# 核心基础（纯标准库即可运行全部算法、计算器、仿真与单元测试）
+# 以下为真实 GPU 实跑与高级功能按需依赖：
+
+# 阶段 1/2/7: GPU 遥测、Triton 与 PyTorch（RTX 5060 Ti sm_120 需 CUDA 12.8+ 版 PyTorch）
+# torch>=2.7.0
+# triton>=3.2.0
+# pynvml>=11.5.0
+
+# 阶段 4/5/12: 量化与主流推理引擎（WSL2 Ubuntu 24.04 + 5060 Ti 16G 推荐按需安装）
+# vllm>=0.8.0
+# sglang>=0.4.0
+# transformers>=4.48.0
+# datasets>=3.0.0
+# pydantic>=2.9.0
+# xgrammar>=0.1.10
+
+# 阶段 10: AI 网关（若不用内置纯标准库 HTTP 备选服务，可安装 FastAPI）
+# fastapi>=0.115.0
+# uvicorn>=0.32.0
+# numpy>=1.26.0
+# pytest>=8.0.0

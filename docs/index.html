@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>TokenPhysics · 12 阶段推理工程系统门户</title>
+  <style>
+    :root { color-scheme: dark; }
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 28px; background: #0b1120; color: #e2e8f0; line-height: 1.55; }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    h1 { margin-top: 0; font-size: 26px; color: #f8fafc; }
+    .sub { color: #94a3b8; margin-bottom: 24px; }
+    table { width: 100%; border-collapse: collapse; margin: 18px 0 32px; background: #111827; border: 1px solid #1e293b; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #1e293b; font-size: 14px; }
+    th { background: #0f172a; color: #38bdf8; }
+    code { color: #a5f3fc; font-family: ui-monospace, monospace; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 18px; }
+    .card { background: #111827; border: 1px solid #1e293b; border-radius: 6px; padding: 14px; }
+    .card h3 { margin: 0 0 10px; font-size: 15px; color: #cbd5e1; }
+    .card img { width: 100%; height: auto; border-radius: 4px; display: block; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>TokenPhysics — 从硅片物理到每 Token 单位经济学</h1>
+    <p class="sub">目标开发硬件基线：RTX 5060 Ti 16GB (<code>sm_120</code>, 448 GB/s GDDR7) · 12 阶段全栈推理工程体系</p>
+    <table>
+      <thead><tr><th>阶段</th><th>目录</th><th>核心项目</th><th>关键实现</th></tr></thead>
+      <tbody><tr><td><strong>Stage 1</strong></td><td><code>p01_silicon_roofline/</code></td><td>CUDA Roofline &amp; WMMA 张量核心</td><td>float4 带宽 + FMA + WMMA FP16 + Rust mlock + Linux 探针</td></tr>
+<tr><td><strong>Stage 2</strong></td><td><code>p02_kv_anatomy_calc/</code></td><td>70B/128K KV 计算器与长上下文剖析</td><td>精确 KV 公式、Prefill/Decode 算术强度、RoPE/Ring 切分</td></tr>
+<tr><td><strong>Stage 3</strong></td><td><code>p03_tiered_kv_offloader/</code></td><td>GPU→CPU→NVMe 分级 KV 卸载器</td><td>PagedAttention、Chunked Prefill、双流 Pinned DMA 异步预取</td></tr>
+<tr><td><strong>Stage 4</strong></td><td><code>p04_fp4_quant_pipeline/</code></td><td>FP4 校准、GEMV 算子与困惑度流水线</td><td>uint4 向量化 FP4 GEMV、SmoothQuant、2:4 稀疏与混合精度</td></tr>
+<tr><td><strong>Stage 5</strong></td><td><code>p05_constrained_decoder/</code></td><td>连续批处理与 Token 级约束解码</td><td>CFG/JSON 增量状态机 + uint32 GPU 位掩码原生算子</td></tr>
+<tr><td><strong>Stage 6</strong></td><td><code>p06_speculative_bench/</code></td><td>投机解码与高级并行剖析</td><td>无偏拒绝采样、KV 回滚、Medusa 树状验证、TP/PP/EP/SP</td></tr>
+<tr><td><strong>Stage 7</strong></td><td><code>p07_triton_kernel_opt/</code></td><td>Triton 与手写 CUDA 融合内核对比</td><td>float4 Warp-Shuffle RMSNorm、Online Softmax、FA-3 &amp; CUDA Graph</td></tr>
+<tr><td><strong>Stage 8</strong></td><td><code>p08_pd_disaggregation/</code></td><td>Prefill / Decode 分离集群与 RDMA</td><td>P:D 配比求解、MoE EP All-to-All、环回链路抖动仿真</td></tr>
+<tr><td><strong>Stage 9</strong></td><td><code>p09_keda_finops_scaler/</code></td><td>KEDA 队列扩缩容与 Spot FinOps</td><td>pending_tokens 指标、优雅排空状态机、每租户 $/1M tokens</td></tr>
+<tr><td><strong>Stage 10</strong></td><td><code>p10_semantic_gateway/</code></td><td>语义缓存（&gt;98%）与混沌 AI 网关</td><td>零依赖 OpenAI HTTP 网关、命名空间隔离、限流熔断与 503 注入</td></tr>
+<tr><td><strong>Stage 11</strong></td><td><code>p11_edge_fallback/</code></td><td>WebGPU / MLX / llama.cpp 边缘回退</td><td>云端 503 无缝降级端侧 3B 量化模型 + 移动端内存预算</td></tr>
+<tr><td><strong>Stage 12</strong></td><td><code>p12_pareto_teardown/</code></td><td>帕累托基准测试与自托管拆解</td><td>3 套标准负载前沿曲线、SSE 在线压测与集群 TCO 分析</td></tr></tbody>
+    </table>
+    <h2>离线基准可视化（参考基线，实机可通过脚本替换为实测 SVG）</h2>
+    <div class="grid">
+      <div class="card"><h3>Stage 1 · RTX 5060 Ti Roofline 基线</h3><img src="assets/roofline_5060ti_baseline.svg" alt="Roofline SVG" /></div>
+      <div class="card"><h3>Stage 12 · Short Chat 帕累托曲线</h3><img src="assets/pareto_short_chat.svg" alt="Short Chat Pareto" /></div>
+      <div class="card"><h3>Stage 12 · Long RAG Prefix 帕累托曲线</h3><img src="assets/pareto_long_rag_prefix.svg" alt="Long RAG Pareto" /></div>
+      <div class="card"><h3>Stage 12 · Agent JSON 帕累托曲线</h3><img src="assets/pareto_agent_structured_json.svg" alt="Agent JSON Pareto" /></div>
+    </div>
+  </div>
+</body>
+</html>

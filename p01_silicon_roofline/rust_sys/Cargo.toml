@@ -1,0 +1,9 @@
+[package]
+name = "token_physics_rust_sys"
+version = "0.1.0"
+edition = "2021"
+
+# 用于对比 C++ CUDA 与 Rust 推理系统底座（零 GC、安全 FFI、Pinned Memory 调度开销）
+[dependencies]
+cudarc = { version = "0.12", features = ["cuda-12000"] }
+libc = "0.2"

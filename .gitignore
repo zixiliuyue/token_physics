@@ -1,0 +1,39 @@
+# 个人原始笔记（用户指定仅保留在本地，不推送到 GitHub）
+personal.md
+
+# CMake / CUDA / Rust 构建产物
+build/
+_tmp/
+*.o
+*.obj
+*.so
+*.dylib
+*.dll
+*.a
+*.lib
+*.exe
+*.out
+p01_silicon_roofline/rust_sys/target/
+
+# Python 缓存与虚拟环境
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+
+# 模型权重、大体积压测临时文件与 NCU 报告
+*.safetensors
+*.gguf
+*.pt
+*.pth
+*.bin
+*.ncu-rep
+ncu_*.csv
+measured.csv
+
+# IDE
+.vscode/
+.idea/
+.DS_Store

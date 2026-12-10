@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "token-physics"
+version = "0.1.0"
+description = "12-stage LLM Inference Engineering Portfolio & Benchmarks"
+readme = "README.md"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = [
+    "tests",
+    "p01_silicon_roofline/tests",
+    "p02_kv_anatomy_calc/tests",
+    "p03_tiered_kv_offloader/tests",
+    "p04_fp4_quant_pipeline/tests",
+    "p05_constrained_decoder/tests",
+    "p06_speculative_bench/tests",
+    "p07_triton_kernel_opt/tests",
+    "p08_pd_disaggregation/tests",
+    "p09_keda_finops_scaler/tests",
+    "p10_semantic_gateway/tests",
+    "p11_edge_fallback/tests",
+    "p12_pareto_teardown/tests",
+]
+pythonpath = ["."]
