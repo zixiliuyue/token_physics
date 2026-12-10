@@ -1,0 +1,45 @@
+name: Deploy Docs Portal to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - "README.md"
+      - "IMPLEMENTATION.md"
+      - "p*/README.md"
+      - "scripts/generate_portal.py"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 生成最新离线门户与 SVG 图表
+        run: python3 scripts/generate_portal.py --out docs/index.html
+      - name: 配置 GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: 上传 docs/ 静态产物
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      - name: 发布到 GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

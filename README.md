@@ -1,8 +1,12 @@
 # TokenPhysics (`token_physics`)
 
+[![CI](https://github.com/zixiliuyue/token_physics/actions/workflows/ci.yml/badge.svg)](https://github.com/zixiliuyue/token_physics/actions/workflows/ci.yml)
+[![Pages](https://github.com/zixiliuyue/token_physics/actions/workflows/pages.yml/badge.svg)](https://zixiliuyue.github.io/token_physics/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 > **从硅片电子移动到每 Token 单位经济学：面向生产级 AI 推理工程的 12 阶段系统实战与公开基准作品集。**
 
-> **可视化学习门户**：直接双击打开 **[docs/index.html](docs/index.html)**（离线零依赖，内置全文文档阅读、12 阶段进度打卡、全文检索与 Roofline/帕累托图表）  
+> **在线 / 离线门户**：访问 **[GitHub Pages](https://zixiliuyue.github.io/token_physics/)** 或本地直接双击打开 **[docs/index.html](docs/index.html)**（内置全文文档阅读、12 阶段进度打卡、全文检索与 Roofline/帕累托图表）  
 > **RTX 5060 Ti 一键体检**：`python3 scripts/check_env.py`
 
 ---
