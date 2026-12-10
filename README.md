@@ -2,74 +2,75 @@
 
 > **从硅片电子移动到每 Token 单位经济学：面向生产级 AI 推理工程的 12 阶段系统实战与公开基准作品集。**
 
+> **可视化学习门户**：直接双击打开 **[docs/index.html](docs/index.html)**（离线零依赖，内置全文文档阅读、12 阶段进度打卡、全文检索与 Roofline/帕累托图表）  
+> **RTX 5060 Ti 一键体检**：`python3 scripts/check_env.py`
+
 ---
 
-## 项目定位
+## 项目定位与技术架构
 
 如果说 [cuda_learning](../cuda_learning) 解决的是 **“如何写好底层 CUDA / Triton 算子与理解 GPU 基础架构（Day 1–94）”**，那么 **`token_physics`** 解决的是 **“如何用第一性原理把 GPU 算力转化为高吞吐、低延迟、低成本、高可靠的商业级推理系统”**。
 
-推理不是调包问题，而是一个**物理与经济学交织的系统工程问题**：
-- **硅片物理层**：Prefill 受限于算力（Compute-bound），Decode 受限于显存带宽（Memory-bound），优化的上限由 **Roofline 模型** 和 **HBM/PCIe/NVMe/RDMA 带宽阶梯** 决定。
-- **系统架构层**：KV 分级卸载、FP4 校准量化、语法约束采样、投机解码、算子融合、Prefill/Decode 分离。
-- **生产控制层**：KEDA 队列扩缩容与 Spot FinOps、语义缓存与智能路由网关、WebGPU/MLX 边缘端 503 降级回退。
-- **工程证明层**：以可复现的 **成本 vs TTFT vs 吞吐量** 帕累托曲线，验证每一个优化决策。
+仓库采用业界真实引擎的 **“控制面 Python + 热路径原生 `.cu` / Triton”** 双层架构：
 
----
-
-> **可视化门户**：生成或直接打开 [docs/index.html](docs/index.html)（离线零依赖看板）
-> **5060 Ti 一键体检**：`python3 scripts/check_env.py`
-
-## 12 阶段 × 12 核心项目总览
-
-> 完整架构设计、目录结构、核心实现细节与验收标准见 **[IMPLEMENTATION.md](IMPLEMENTATION.md)**。
-
-| 阶段 | 项目目录 | 核心交付项目 | 第一性原理 / 解决的核心瓶颈 | 体现的工程能力 |
-| :--- | :--- | :--- | :--- | :--- |
-| **Stage 1** | `p01_silicon_roofline/` | 自定义 CUDA 内核基准与 Roofline 分析器 | 算术强度、HBM 带宽、SM 占用率、Nsight Compute 瓶颈定位 | 理解硅片物理，而非黑盒调 API |
-| **Stage 2** | `p02_kv_anatomy_calc/` | 70B/128K KV Cache 数学计算器与实时核验器 | Prefill vs Decode 算术强度差异、KV 线性/非线性增长 | 部署前精准预测显存压力 |
-| **Stage 3** | `p03_tiered_kv_offloader/` | 分层 KV Cache 卸载器（VRAM → RAM → NVMe） | PagedAttention、异步 DMA 预取、淘汰策略、零解码阻塞 | 超长上下文低成本服务能力 |
-| **Stage 4** | `p04_fp4_quant_pipeline/` | FP4/INT4 校准、困惑度评估与 vLLM 基准流水线 | 混合精度、AWQ/GPTQ/FP4 分布对齐、精度-延迟数学权衡 | 压缩前沿模型至边缘 GPU 并证明质量 |
-| **Stage 5** | `p05_constrained_decoder/` | Token 级 CFG/JSON 语法约束解码引擎 | 连续批处理调度、有限状态机/CFG logits mask | 100% 确定性结构化输出，告别重试循环 |
-| **Stage 6** | `p06_speculative_bench/` | 草稿-目标投机解码框架（3B→70B 模拟/实跑） | 内存受限下“单次验证多 Token”、接受率统计与 TP/SP | 零质量损失下逼近 2x 解码加速 |
-| **Stage 7** | `p07_triton_kernel_opt/` | Triton 融合注意力/RMSNorm 与 PyTorch 对比剖析 | 减少 HBM 往返、CUDA Graph、算子融合、NCU 实测 | 突破框架抽象瓶颈的内核级调优 |
-| **Stage 8** | `p08_pd_disaggregation/` | Prefill / Decode 分离集群与 RDMA 路由 | 异构硬件解耦（计算卡 vs 带宽卡）、KV 传输、MFU 最大化 | 多节点分布式解耦推理架构设计 |
-| **Stage 9** | `p09_keda_finops_scaler/` | 基于待处理 Token 队列的 KEDA Spot 自动扩缩容 | 冷启动缓解、优雅排空、$/1M tokens 与 MFU 单位经济 | 把推理当作单位经济学问题来治 |
-| **Stage 10** | `p10_semantic_gateway/` | 语义缓存（>98% 相似度）与 SLO 感知 AI 网关 | TTFT/ITL SLO、回退链、零 GPU 命中的缓存路由 | 生产高并发流量的成本防线与可靠性 |
-| **Stage 11** | `p11_edge_fallback/` | WebGPU / MLX 端侧 3B 量化模型与 503 离线回退 | 端云协同、云端熔断降级、Apple Silicon / 浏览器本地推理 | 极端故障下仍可存活的韧性系统 |
-| **Stage 12** | `p12_pareto_teardown/` | vLLM vs SGLang vs TensorRT-LLM 帕累托基准拆解 | 科学对照实验、成本 vs TTFT vs 吞吐量帕累托前沿 | 用可复现数据和公开拆解证明性能主张 |
-
----
-
-## 仓库目标结构蓝图
-
-```text
-token_physics/
-├── README.md                       # 项目总览与导航（本文件）
-├── IMPLEMENTATION.md               # 12 阶段完整实现框架、接口设计与验收规范
-├── common/                         # 跨项目共享基建（待实现）
-│   ├── telemetry/                  # nvidia-smi / NVML / DCGM / NCU 指标采集与解析
-│   ├── roofline/                   # 硬件 Roofline 模型计算与可视化工具
-│   ├── bench_harness/              # 统一 TTFT / ITL / TPOT / MFU / $/token 压测框架
-│   └── sim_cluster/                # 单机模拟多卡/RDMA/KEDA/Spot 的本地测试底座
-├── p01_silicon_roofline/           # Stage 1: CUDA Roofline 基准
-├── p02_kv_anatomy_calc/            # Stage 2: Transformer 与 KV Cache 剖析
-├── p03_tiered_kv_offloader/        # Stage 3: GPU→CPU→NVMe 分层 KV 管理器
-├── p04_fp4_quant_pipeline/         # Stage 4: FP4/INT4 校准与困惑度流水线
-├── p05_constrained_decoder/        # Stage 5: 连续批处理 + CFG 约束解码
-├── p06_speculative_bench/          # Stage 6: 投机解码与并行度测试框架
-├── p07_triton_kernel_opt/          # Stage 7: Triton 融合内核与 NCU 对比
-├── p08_pd_disaggregation/          # Stage 8: P/D 分离调度与 RDMA 通信
-├── p09_keda_finops_scaler/         # Stage 9: KEDA 队列扩缩容与 Spot FinOps
-├── p10_semantic_gateway/           # Stage 10: 语义缓存与 SLO 路由网关
-├── p11_edge_fallback/              # Stage 11: WebGPU / MLX 边缘模型与 503 回退
-├── p12_pareto_teardown/            # Stage 12: 帕累托基准测试与公开技术拆解
-└── docs/                           # 理论公式卡、实验记录模板与公开拆解文章
+```mermaid
+flowchart TB
+    Edge["Stage 11: WebGPU / MLX / llama.cpp 边缘回退 (503 降级)"] --> GW["Stage 10: AI 网关 (语义缓存 >98% · 熔断 · HTTP Server)"]
+    GW --> FinOps["Stage 9: KEDA pending_tokens 扩缩容 & Spot 优雅排空"]
+    FinOps --> PD["Stage 8: P/D 分离集群 (Prefill ↔ RDMA ↔ Decode)"]
+    PD --> Engine["Stage 5-6: 连续批处理 · GPU 位掩码 (.cu) · 投机解码"]
+    Engine --> Mem["Stage 3-4: 三级 NVMe KV 双流 DMA (.cu) · FP4 GEMV (.cu)"]
+    Mem --> Kernel["Stage 1-2 & 7: Roofline/WMMA (.cu) · Triton & CUDA 融合 RMSNorm (.cu)"]
+    Bench["Stage 12: vLLM vs SGLang vs TRT-LLM 帕累托拆解"] -.-> Engine
 ```
 
 ---
 
-## 开发与实施原则
+## 全局专题指南库 (`docs/guides/`)
 
-1. **双模运行（实机 + 单机可测）**：涉及单卡即可跑的阶段（1–7、10–12）直接基于真实 GPU / CPU / 浏览器运行；涉及多节点异构集群或 K8s Spot（阶段 8、9）的模块，同时提供**真实 K8s/RDMA 配置**与**单机 Docker/Loopback 仿真模式**，确保任何机器都能跑通完整闭环与测试。
-2. **先算后测，数据说话**：每个项目必须先给出第一性原理的理论上限推导（带宽、显存、算术强度、成本），再用可复现脚本采集真实指标对比理论值。
-3. **增量迭代，独立可交付**：`p01` ~ `p12` 每个子项目自带 `README.md`、核心实现代码、自动化测试与基准报告，可单独作为作品集模块展示。
+| 手册 | 核心内容 | 入口 |
+| :--- | :--- | :--- |
+| **公式与硬件参数速查表** | Roofline 拐点、70B/128K KV 计算、投机解码加速比、MFU、$/1M tokens 及 5060 Ti~H200 参数 | [INFERENCE_CHEATSHEET.md](docs/guides/INFERENCE_CHEATSHEET.md) |
+| **CUDA `.cu` ↔ Python 交互原理** | `extern "C"` → `.so` → `ctypes data_ptr()` → `stream_ptr` 零拷贝全拆解（无黑盒） | [CUDA_PYTHON_BRIDGE_GUIDE.md](docs/guides/CUDA_PYTHON_BRIDGE_GUIDE.md) |
+| **RTX 5060 Ti 16GB 部署与避坑** | `sm_120` CUDA 12.8+ vs PTX JIT、WSL2 内存、NCU 权限与 16GB 显存甜点模型 | [RTX5060TI_SETUP_AND_PITFALLS.md](docs/guides/RTX5060TI_SETUP_AND_PITFALLS.md) |
+| **12 阶段通关自检与面试拆解** | 每阶段核心 DoD 自检项 + 24 道高频推理工程面试追问与答题骨架 | [STAGE_CHECKLISTS.md](docs/guides/STAGE_CHECKLISTS.md) |
+| **推理工程核心术语词典** | TTFT、ITL、Goodput、MFU、GQA、PagedAttention、Chunked Prefill 等 16 项核心定义 | [GLOSSARY.md](docs/guides/GLOSSARY.md) |
+
+---
+
+## 12 阶段 × 12 核心项目总览
+
+> 完整设计规范见 **[IMPLEMENTATION.md](IMPLEMENTATION.md)**；点击阶段目录即可查看各自独立的实战说明书、原理图与实跑命令。
+
+| 阶段 | 项目目录 | 核心交付项目 | 是否含 `.cu`/Triton | 解决的核心物理/工程问题 |
+| :--- | :--- | :--- | :--- | :--- |
+| **Stage 1** | [`p01_silicon_roofline/`](p01_silicon_roofline/README.md) | CUDA Roofline & WMMA 基准 | 5 个 `.cu` + Rust | 测量 GDDR7/HBM 带宽、Tensor Core 与拐点 $I^*$ |
+| **Stage 2** | [`p02_kv_anatomy_calc/`](p02_kv_anatomy_calc/README.md) | 70B/128K KV 计算器与斜率校验 | Python + NVML | 部署前精准预测显存压力与 Prefill/Decode 差异 |
+| **Stage 3** | [`p03_tiered_kv_offloader/`](p03_tiered_kv_offloader/README.md) | GPU→CPU→NVMe 分级 KV 卸载器 | `.cu` 双流 DMA | 异步 Pinned DMA 与零阻塞 NVMe 预取恢复 |
+| **Stage 4** | [`p04_fp4_quant_pipeline/`](p04_fp4_quant_pipeline/README.md) | FP4 校准与 `uint4` GEMV 流水线 | `.cu` 位打包 GEMV | 减半/减至 1/4 权重访存并量化证明 $\Delta\text{PPL}$ |
+| **Stage 5** | [`p05_constrained_decoder/`](p05_constrained_decoder/README.md) | 连续批处理与 Token 级约束解码 | `.cu` 位掩码 | 100% 合法结构化 JSON，零 CPU 拷贝开销 |
+| **Stage 6** | [`p06_speculative_bench/`](p06_speculative_bench/README.md) | 投机解码与高级并行剖析 | Python 统计校验 | 零质量损失无偏拒绝采样与逐请求接受率剖析 |
+| **Stage 7** | [`p07_triton_kernel_opt/`](p07_triton_kernel_opt/README.md) | Triton 与手写 CUDA 融合核对比 | Triton + `.cu` | 片上融合 Add+RMSNorm 与 Online-Softmax |
+| **Stage 8** | [`p08_pd_disaggregation/`](p08_pd_disaggregation/README.md) | Prefill/Decode 分离与 RDMA 路由 | Python + K8s YAML | 消除 Prefill 抢占导致的 Decode ITL P99 尖刺 |
+| **Stage 9** | [`p09_keda_finops_scaler/`](p09_keda_finops_scaler/README.md) | KEDA 队列扩缩容与 Spot FinOps | Python + KEDA YAML | 队列深度驱动伸缩、优雅排空与 `$/1M tokens` |
+| **Stage 10** | [`p10_semantic_gateway/`](p10_semantic_gateway/README.md) | 语义缓存（>98%）与混沌 AI 网关 | OpenAI HTTP 网关 | 零 GPU 语义命中、会话亲和与 503 故障注入 |
+| **Stage 11** | [`p11_edge_fallback/`](p11_edge_fallback/README.md) | WebGPU / MLX / llama.cpp 边缘回退 | JS WebGPU + Python | 云端 503 自动降级至 3B 量化端侧接管 |
+| **Stage 12** | [`p12_pareto_teardown/`](p12_pareto_teardown/README.md) | 帕累托基准与自托管集群拆解 | Shell + SSE 压测 | 3 条 Cost vs TTFT vs Throughput 前沿与 TCO |
+
+---
+
+## 快速开始（4 步跑通全仓）
+
+```bash
+# 1. 环境体检（查看 CUDA / 5060 Ti sm_120 / PyTorch / .so 构建状态）
+python3 scripts/check_env.py
+
+# 2. 编译全部 9 个 CUDA 目标（5 个可执行基准 + 4 个 ctypes .so 共享库）
+cmake -S . -B build && cmake --build build -j
+
+# 3. 运行全仓 12 阶段单元与集成测试（含编译后 .so C ABI 与 HTTP 503 联调）
+TP_CUDA_BUILD_DIR=./build python3 run_all_tests.py
+
+# 4. 刷新并打开离线可视化门户（包含全文文档阅读、进度打卡与图表）
+python3 scripts/generate_portal.py --out docs/index.html
+```
